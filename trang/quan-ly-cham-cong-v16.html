@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Quản lý chấm công — Quảng Cáo Việt</title>
+<script>
+(function(){var BAN=16,TEN="quan-ly-cham-cong",TRANG="/quanly-chamcong/",ID=28726,roi=0;
+try{history.replaceState(null,"",TRANG);}catch(e){}
+function xem(){fetch("/wp-json/wp/v2/pages/"+ID+"?_fields=content&t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json();}).then(function(d){
+var m=new RegExp("/wp-content/uploads/[0-9]{4}/[0-9]{2}/"+TEN+"-v([0-9]+)[.]html").exec(d.content.rendered);if(m&&+m[1]>BAN)location.replace(m[0]);}).catch(function(){});}
+xem();})();
+</script>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#eef1f6;color:#152033}
+.wrap{max-width:1100px;margin:0 auto;padding:14px 12px 60px}
+h1{font-size:20px;margin:6px 0 12px;color:#0b2d5c}
+h2{font-size:15px;margin:0 0 10px;color:#0b2d5c}
+.card{background:#fff;border-radius:12px;padding:16px;margin-bottom:14px;box-shadow:0 1px 4px rgba(10,30,60,.1)}
+label{display:block;font-size:12px;color:#51607a;margin:9px 0 3px}
+input,select,textarea{width:100%;padding:10px;font-size:15px;border:1px solid #cdd6e3;border-radius:8px;background:#fff;font-family:inherit}
+textarea{min-height:120px;line-height:1.6}
+button{padding:11px 16px;font-size:15px;font-weight:600;border:0;border-radius:9px;background:#0b63d6;color:#fff;cursor:pointer;margin-top:10px}
+button:disabled{opacity:.5}
+.bG{background:#eaeef5;color:#243a5e}.bR{background:#b4451f}.bS{padding:7px 11px;font-size:13px;margin:0}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.tabs button{background:#dde4ee;color:#243a5e;margin:0;padding:9px 14px;font-size:14px}
+.tabs button.on{background:#0b63d6;color:#fff}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:7px 6px;text-align:left;border-bottom:1px solid #eef1f6;white-space:nowrap}
+th{color:#51607a;font-size:12px;background:#f7f9fc;position:sticky;top:0}
+td.num,th.num{text-align:right}
+.scroll{overflow:auto;max-height:65vh;border:1px solid #eef1f6;border-radius:8px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+.msg{display:none;padding:11px;border-radius:8px;margin-top:11px;font-size:14px;line-height:1.5}
+.ok{background:#e4f6ea;color:#17622f}.err{background:#fde8e6;color:#8d2418}
+.hint{font-size:12px;color:#61718c;line-height:1.6;margin-top:5px}
+.pane{display:none}.pane.on{display:block}
+@media(max-width:620px){.grid{grid-template-columns:1fr}}
+body:not(.laGd) .gd{display:none!important}
+</style></head><body><div class="wrap">
+<h1>Quản lý chấm công — Quảng Cáo Việt</h1>
+<div id="sLogin" class="card" style="max-width:420px">
+<label>Số điện thoại hoặc email quản trị</label><input id="u" autocapitalize="none" autocorrect="off" spellcheck="false">
+<label>Mật khẩu</label><input id="p" type="password" autocapitalize="none" autocorrect="off" spellcheck="false"><label style="display:flex;align-items:center;gap:8px;margin-top:10px;font-size:14px;color:#51607a"><input type="checkbox" id="showPw" style="width:auto;margin:0"> Hiện mật khẩu</label>
+<button id="btnLogin">Đăng nhập</button></div>
+<div id="sMain" style="display:none">
+<div class="tabs">
+<button data-t="nv" class="on">Nhân viên</button>
+<button data-t="dd">Địa điểm</button>
+<button data-t="ca">Ca làm việc</button>
+<button data-t="nq">Nội quy</button>
+<button data-t="dn" id="tabDn">Đơn nghỉ</button>
+<button data-t="bl">Bảng công</button>
+<button data-t="sc" id="tabSc">Sửa chấm công</button>
+<button data-t="out" class="bG">Đăng xuất</button>
+</div>
+<div id="pnv" class="pane on"><div class="card"><h2>Danh sách nhân viên</h2><div class="scroll" id="tbNv">Đang tải…</div><button id="btnNghi" class="bG" style="display:none"></button> <button id="btnNewNv" class="bG">+ Thêm nhân viên mới</button></div>
+<div class="card"><h2>Phát tài khoản cho nhân viên</h2><div class="hint">Đặt mật khẩu mới cho <b>tất cả nhân viên</b> (không đụng tài khoản giám đốc và kế toán), thử đăng nhập từng người, rồi hiện bảng để chép gửi Zalo. Mật khẩu chỉ hiện trên màn hình này.</div><button id="btnPhat" class="bR">Đặt mật khẩu mới cho tất cả nhân viên</button> <button id="btnChepBang" class="bG">Chép cả bảng</button><div id="mPhat" class="msg"></div><div class="scroll" id="tbPhat" style="margin-top:10px"></div></div>
+<div class="card" id="frmNv" style="display:none"><h2 id="tenNv">Sửa nhân viên</h2><div class="grid">
+<div><label>Họ và tên</label><input id="n_name"></div>
+<div><label>Chức danh</label><input id="n_pos"></div>
+<div><label>Số điện thoại (dùng để đăng nhập)</label><input id="n_phone"></div>
+<div><label>Email chính</label><input id="n_email"></div>
+<div><label>Email phụ</label><input id="n_email2"></div>
+<div><label>Quyền</label><select id="n_role"><option value="staff">Nhân viên</option><option value="ketoan">Kế toán</option><option value="admin">Quản trị</option></select></div>
+<div><label>Phòng ban</label><select id="n_dept"></select></div>
+<div><label>Ca làm việc</label><select id="n_shift"></select></div>
+<div><label>Nơi làm việc chính</label><select id="n_loc"></select></div>
+<div><label>Đang làm việc</label><select id="n_active"><option value="true">Có</option><option value="false">Đã nghỉ</option></select></div>
+<div><label>Lương cơ bản (đ/tháng)</label><input id="n_base" inputmode="numeric"></div>
+<div><label>Phụ cấp (đ/tháng)</label><input id="n_allow" inputmode="numeric"></div>
+<div><label>Thưởng chuyên cần (đ/tháng)</label><input id="n_bonus" inputmode="numeric"></div>
+<div><label>Đặt lại mật khẩu (để trống nếu không đổi)</label><input id="n_pass"><button id="btnGenPw" class="bG bS" style="margin-top:6px">Tạo mật khẩu ngẫu nhiên</button><div class="hint">Bấm để sinh mật khẩu dễ đọc. Chép gửi riêng cho nhân viên qua Zalo, nhắc họ tự đổi sau lần đăng nhập đầu.</div></div>
+</div><button id="btnSaveNv">Lưu nhân viên</button> <button id="btnCancelNv" class="bG">Đóng</button><div id="mNv" class="msg"></div></div></div>
+<div id="pdd" class="pane"><div class="card"><h2>Địa điểm chấm công</h2><div class="scroll" id="tbDd">Đang tải…</div>
+<button id="btnNewDd" class="bG">+ Thêm địa điểm</button></div>
+<div class="card" id="frmDd" style="display:none"><h2>Sửa địa điểm</h2><div class="grid">
+<div><label>Mã (không dấu, không khoảng trắng)</label><input id="d_id"></div>
+<div><label>Tên hiển thị</label><input id="d_name"></div>
+<div><label>Vĩ độ (lat)</label><input id="d_lat" inputmode="decimal"></div>
+<div><label>Kinh độ (lng)</label><input id="d_lng" inputmode="decimal"></div>
+<div><label>Bán kính cho phép (mét)</label><input id="d_rad" inputmode="numeric"></div>
+<div><label>Đang dùng</label><select id="d_active"><option value="true">Có</option><option value="false">Tạm ngưng</option></select></div>
+</div>
+<label>Dán toạ độ hoặc link Google Maps</label><input id="d_paste" placeholder="10.8624734, 106.760761  hoặc  https://www.google.com/maps/place/...">
+<div class="hint">Trên Google Maps: bấm giữ vào đúng điểm → hiện toạ độ ở dưới → bấm để sao chép → dán vào ô này. Link rút gọn maps.app.goo.gl cần mở ra trước rồi copy link trên thanh địa chỉ.</div>
+<button id="btnPaste" class="bG bS">Lấy toạ độ từ ô trên</button> <button id="btnHere" class="bG bS">Lấy vị trí tôi đang đứng</button>
+<div><button id="btnSaveDd">Lưu địa điểm</button> <button id="btnCancelDd" class="bG">Đóng</button></div><div id="mDd" class="msg"></div></div></div>
+<div id="pca" class="pane"><div class="card"><h2>Ca làm việc</h2><div class="scroll" id="tbCa">Đang tải…</div>
+<button id="btnNewCa" class="bG">+ Thêm ca</button></div>
+<div class="card" id="frmCa" style="display:none"><h2>Sửa ca làm việc</h2><div class="grid">
+<div><label>Mã ca</label><input id="c_id"></div>
+<div><label>Tên ca</label><input id="c_name"></div>
+<div><label>Giờ vào</label><input id="c_start" type="time"></div>
+<div><label>Giờ ra</label><input id="c_end" type="time"></div>
+<div><label>Tính đi trễ khi trễ từ (phút)</label><input id="c_grace" inputmode="numeric"></div>
+<div><label>Nghỉ giữa ca — từ</label><input id="c_bs" type="time"></div><div><label>Nghỉ giữa ca — đến</label><input id="c_be" type="time"></div>
+<div><label>Ca qua đêm</label><select id="c_night"><option value="false">Không</option><option value="true">Có</option></select></div>
+<div><label>Đang dùng</label><select id="c_active"><option value="true">Có</option><option value="false">Tạm ngưng</option></select></div>
+</div><button id="btnSaveCa">Lưu ca</button> <button id="btnCancelCa" class="bG">Đóng</button><div id="mCa" class="msg"></div></div></div>
+<div id="pnq" class="pane"><div class="card"><h2>Nội quy chấm công</h2>
+<label>Ghi chú nội quy chấm công</label><textarea id="r_text"></textarea>
+<button id="btnSaveRule">Lưu nội quy</button><div id="mRule" class="msg"></div></div></div>
+<div id="pdn" class="pane"><div class="card"><h2>Đơn xin nghỉ</h2><div id="donNghi"></div></div></div>
+<div id="pbl" class="pane"><div class="card"><h2>Bảng công</h2>
+<div class="grid"><div><label>Tháng</label><input id="b_month" type="month"></div>
+<div><label>&nbsp;</label><button id="btnLoadBl">Xem bảng công</button></div></div>
+<div style="margin-top:10px"><button id="btnCsv" class="bG bS">Tải file CSV cho kế toán</button> <button id="btnCopy" class="bG bS">Sao chép để dán vào Excel / Sheets</button></div>
+<div class="hint" id="ctThang"></div>
+<div class="scroll" id="tbBl" style="margin-top:10px"></div><div id="mBl" class="msg"></div></div></div>
+<div id="psc" class="pane"><div class="card"><h2 id="tdSc">Sửa bản ghi chấm công</h2><div class="grid"><div><label>Tháng</label><input id="s_month" type="month"></div><div><label>&nbsp;</label><button id="btnLoadSc">Xem bản ghi</button></div></div><div class="scroll" id="tbSc" style="margin-top:10px"></div><div id="mSc" class="msg"></div></div><div class="card" id="frmSc" style="display:none"><h2>Sửa: <span id="scAi"></span></h2><div class="grid"><div><label>Giờ vào</label><input id="s_vao" type="time"></div><div><label>Giờ ra (để trống nếu không có)</label><input id="s_ra" type="time"></div></div><label>Ghi chú — vì sao sửa</label><input id="s_note"><button id="btnSaveSc">Lưu bản ghi</button> <button id="btnDelSc" class="bR">Xoá bản ghi</button> <button id="btnCancelSc" class="bG">Đóng</button></div><div class="card gd"><h2>Thêm bản ghi còn thiếu</h2><div class="grid"><div><label>Nhân viên</label><select id="s_nv"></select></div><div><label>Ngày</label><input id="s_ngay" type="date"></div><div><label>Giờ vào</label><input id="s_vao2" type="time"></div><div><label>Giờ ra</label><input id="s_ra2" type="time"></div></div><label>Ghi chú</label><input id="s_note2"><button id="btnAddSc">Thêm bản ghi</button></div></div>
+</div></div>
+<script>
+/* Đơn xin nghỉ trên trang quản lý. */
+var DonNghi = (function () {
+  var URL_DON = window.QCV_DON_URL || "https://n8n.trangtri360.com/webhook/qcv-cc-don-nghi";
+  var LOAI = { full: "Nghỉ cả ngày", half: "Nghỉ buổi", online: "Làm online" };
+  var TT = { pending: ["Chờ duyệt", "#8a5a00", "#fff3d6"], approved: ["Đã duyệt", "#0b6b3a", "#dff5e8"], rejected: ["Từ chối", "#a11c1c", "#fde4e4"] };
+  var CSS = ".dn-o{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}"
+    + ".dn button{font:inherit;font-size:15px;font-weight:600;padding:10px 14px;border-radius:9px;border:1px solid #c9d3e0;background:#fff;color:#1c2b3a;width:auto;margin:0;cursor:pointer}"
+    + ".dn button[aria-pressed=true]{background:#e3efff;border-color:#0b63d6;color:#0b4fae}"
+    + ".dn button.dn-c{background:#0b63d6;border-color:#0b63d6;color:#fff}.dn button.dn-rong{width:100%}.dn button:disabled{opacity:.55;cursor:default}"
+    + ".dn label{display:block;font-size:14px;margin:8px 0 4px;color:#44546a}"
+    + ".dn input,.dn textarea,.dn select{font:inherit;font-size:16px;width:100%;box-sizing:border-box;padding:10px;border:1px solid #c9d3e0;border-radius:9px;background:#fff;color:#1c2b3a;margin:0}"
+    + ".dn-2{display:flex;gap:10px}.dn-2>div{flex:1;min-width:0}"
+    + ".dn-don{border-top:1px solid #e3e9f1;padding:11px 0;font-size:15px;line-height:1.45;overflow-wrap:anywhere}.dn-don:first-child{border-top:0}"
+    + ".dn-nhan{float:right;font-size:13px;font-weight:600;padding:3px 9px;border-radius:99px;margin-left:8px}"
+    + ".dn-tb{font-size:15px;margin:8px 0;min-height:1em}.dn-loi{color:#a11c1c}.dn-ok{color:#0b6b3a}.dn-mo{color:#5b6b80}";
+
+  function el(tag, props, con) {
+    var e = document.createElement(tag);
+    Object.keys(props || {}).forEach(function (k) {
+      if (k === "on") e.addEventListener("click", props.on);
+      else if (k in e) e[k] = props[k]; else e.setAttribute(k, props[k]);
+    });
+    [].concat(con || []).forEach(function (c) { if (c || c === 0) e.append(c); });
+    return e;
+  }
+  function css() { if (!document.getElementById("dn-css")) document.head.append(el("style", { id: "dn-css", textContent: CSS })); }
+  function homNay() { return new Date(Date.now() + 7 * 3600000).toISOString().slice(0, 10); }
+  function vn(d) { return d.slice(8, 10) + "/" + d.slice(5, 7) + "/" + d.slice(0, 4); }
+  function moc(d) { return Date.parse(d + "T00:00:00Z") / 86400000; }
+  function khi(l) {
+    if (l.type === "half") return vn(l.date_from) + ", buổi " + (l.session === "sang" ? "sáng" : "chiều");
+    return l.date_from === l.date_to ? vn(l.date_from) : vn(l.date_from) + " đến " + vn(l.date_to);
+  }
+  /* Số ngày lịch của đơn; có thang "YYYY-MM" thì chỉ đếm phần nằm trong tháng đó. */
+  function soNgay(l, thang) {
+    var a = moc(l.date_from), b = moc(l.date_to);
+    if (thang) {
+      var y = +thang.slice(0, 4), m = +thang.slice(5, 7);
+      a = Math.max(a, Date.UTC(y, m - 1, 1) / 86400000); b = Math.min(b, Date.UTC(y, m, 0) / 86400000);
+    }
+    return b < a ? 0 : l.type === "half" ? 0.5 : b - a + 1;
+  }
+  function so(n) { return String(n).replace(".", ","); }
+
+  async function goi(token, action, them) {
+    var ctl = new AbortController(), h = setTimeout(function () { ctl.abort(); }, 30000), d;
+    try {
+      var r = await fetch(URL_DON, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(Object.assign({}, them, { action: action, token: token })), signal: ctl.signal });
+      d = await r.json();
+    } catch (e) { throw new Error("Không kết nối được máy chủ, anh/chị thử lại giúp"); } finally { clearTimeout(h); }
+    var x = d && d.rows && d.rows[0];
+    if (!x || !("co_phien" in x)) throw new Error("Máy chủ đang lỗi, thử lại sau ít phút");
+    if (x.co_phien !== true) throw new Error("Phiên đăng nhập đã hết hạn, hãy đăng nhập lại");
+    if (x.loi) throw new Error(x.loi);
+    return x.data;
+  }
+  function bao(tb, chu, loi) { tb.textContent = chu; tb.className = "dn-tb " + (loi ? "dn-loi" : "dn-ok"); }
+
+  function the(l, coTen, nut) {
+    var t = TT[l.status] || TT.pending, nhan = el("span", { className: "dn-nhan" }, t[0]);
+    nhan.style.color = t[1]; nhan.style.background = t[2];
+    return el("div", { className: "dn-don" }, [nhan, coTen && el("div", {}, el("b", {}, l.name)), el("div", {}, [el("b", {}, LOAI[l.type] || l.type), " · " + khi(l) + " · " + so(soNgay(l)) + " ngày"]),
+      l.reason && el("div", {}, "Lý do: " + l.reason), l.admin_note && el("div", {}, "Giám đốc ghi: " + l.admin_note),
+      l.status !== "pending" && l.decided_by && el("div", { className: "dn-mo" }, "Người duyệt: " + l.decided_by), nut]);
+  }
+  /* Nút phải bấm hai lần, tự trở lại sau 5 giây. */
+  function hai(chu, hoi, lam) {
+    var san = 0, b = el("button", { type: "button", on: function () {
+      if (san) { clearTimeout(san); san = 0; b.textContent = chu; return lam(b); }
+      b.textContent = hoi; san = setTimeout(function () { san = 0; b.textContent = chu; }, 5000);
+    } }, chu);
+    return b;
+  }
+  function chon(ds, dau, doi) {
+    var gt = dau, hop = el("div", { className: "dn-o" }), nut = ds.map(function (o) {
+      return el("button", { type: "button", "aria-pressed": String(o[0] === dau), on: function () {
+        gt = o[0]; nut.forEach(function (n, i) { n.setAttribute("aria-pressed", String(ds[i][0] === gt)); }); if (doi) doi(gt);
+      } }, o[1]);
+    });
+    hop.append.apply(hop, nut); hop.lay = function () { return gt; };
+    return hop;
+  }
+
+  function quanLy(cho, layToken, soCho) {
+    css();
+    var tb = el("div", { className: "dn-tb", role: "status" }), ds = el("div", {}), lan = 0;
+    var thang = el("input", { type: "month", id: "dn-thang", value: homNay().slice(0, 7) });
+    var oThang = el("div", { style: "max-width:220px;display:none" }, [el("label", { htmlFor: "dn-thang" }, "Tháng"), thang]);
+    var loc = chon([["pending", "Chờ duyệt"], ["approved", "Đã duyệt"], ["rejected", "Từ chối"], ["", "Tất cả"]], "pending", function (v) { oThang.style.display = v === "pending" ? "none" : ""; bao(tb, ""); tai(); });
+    thang.addEventListener("change", function () { if (thang.value) tai(); });
+    async function tai() {
+      var toi = ++lan, st = loc.lay(); ds.textContent = "Đang tải…";
+      try {
+        var d = await goi(layToken(), "admin_don_list", { status: st, month: st === "pending" ? "" : thang.value });
+        if (toi !== lan) return;
+        if (st === "pending" && soCho) soCho(d.length);
+        ds.replaceChildren.apply(ds, d.length ? d.map(function (l) {
+          if (l.status !== "pending") return the(l, true);
+          var ghi = el("input", { type: "text", placeholder: "Ghi chú cho nhân viên (không bắt buộc)", maxLength: 500, "aria-label": "Ghi chú cho " + l.name });
+          var lam = async function (s) {
+            nut.querySelectorAll("button").forEach(function (b) { b.disabled = true; });
+            try { await goi(layToken(), "admin_don_duyet", { id: l.id, status: s, note: ghi.value.trim() }); bao(tb, (s === "approved" ? "Đã duyệt đơn của " : "Đã từ chối đơn của ") + l.name + "."); } catch (e) { bao(tb, e.message, true); }
+            tai();
+          };
+          var nut = el("div", {}, [el("div", { style: "margin:8px 0" }, ghi), el("div", { className: "dn-o" }, [el("button", { type: "button", className: "dn-c", on: function () { lam("approved"); } }, "Duyệt"), hai("Từ chối", "Bấm lần nữa để từ chối", function () { lam("rejected"); })])]);
+          return the(l, true, nut);
+        }) : [el("div", { className: "dn-mo" }, st === "pending" ? "Không có đơn nào chờ duyệt." : "Không có đơn nào trong tháng này.")]);
+      } catch (e) { if (toi === lan) ds.replaceChildren(el("div", { className: "dn-tb dn-loi" }, e.message), el("button", { type: "button", on: tai }, "Tải lại")); }
+    }
+    cho.classList.add("dn"); cho.replaceChildren(loc, oThang, tb, ds);
+    return tai();
+  }
+
+  /* Đơn ĐÃ DUYỆT trong tháng, gộp theo người: {khoá: {nghi, online, chiTiet}} */
+  async function tongThang(token, thang, khoa) {
+    var kq = {};
+    (await goi(token, "admin_don_list", { status: "approved", month: thang })).slice().reverse().forEach(function (l) {
+      var k = String(l[khoa || "employee_id"]), x = kq[k] || (kq[k] = { ten: l.name, nghi: 0, online: 0, chiTiet: [] });
+      x[l.type === "online" ? "online" : "nghi"] += soNgay(l, thang);
+      x.chiTiet.push(LOAI[l.type] + " " + khi(l));
+    });
+    return kq;
+  }
+  return { quanLy: quanLy, tongThang: tongThang, soNgay: soNgay, so: so };
+})();
+var API="https://n8n.trangtri360.com/webhook/qcv-cc-api";
+function LS(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v);return v;}catch(e){return null;}}
+function LSdel(k){try{localStorage.removeItem(k);}catch(e){}}
+var TOK=LS("qcv_tok")||"", META={dd:[],ca:[],pb:[]}, NV=[], RULES={}, BL=[];
+function el(i){return document.getElementById(i);}
+function api(b){return fetch(API,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(b)}).then(function(r){return r.json();});}
+function post(b){b.token=TOK;return api(b);}
+function say(id,t,ok){var m=el(id);m.innerHTML=t;m.className="msg "+(ok?"ok":"err");m.style.display="block";setTimeout(function(){m.style.display="none";},6000);}
+function esc(s){return String(s===null||s===undefined?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;");}
+function vnd(n){n=Number(n)||0;return Math.round(n).toLocaleString("vi-VN");}
+function num(id){return Number(String(el(id).value).replace(/[^0-9.-]/g,""))||0;}
+function dangNhap(){var u=el("u").value.trim(),p=el("p").value;if(!u||!p){alert("Nhập tài khoản và mật khẩu");return;}
+el("btnLogin").disabled=true;api({action:"login",user:u,pass:p}).then(function(r){el("btnLogin").disabled=false;
+if(!r.ok){alert("Sai tài khoản hoặc mật khẩu");return;}
+if(["admin","ketoan"].indexOf(r.rows[0].role)<0){alert("Tài khoản này không có quyền quản lý");return;}
+TOK=r.rows[0].token;LS("qcv_tok",TOK);vaoTrong();}).catch(function(){el("btnLogin").disabled=false;alert("Lỗi kết nối");});}
+function dangXuat(){LSdel("qcv_tok");TOK="";document.body.classList.remove("laGd");el("sMain").style.display="none";el("sLogin").style.display="block";}
+var KT=false;
+function laQuyen(q){KT=q==="ketoan";document.body.classList.toggle("laGd",q==="admin");el("tabSc").textContent=KT?"Xem chấm công":"Sửa chấm công";el("tdSc").textContent=KT?"Bản ghi chấm công":"Sửa bản ghi chấm công";el("n_role").disabled=KT;}
+function vaoTrong(){post({action:"status"}).then(function(r){var q=r.ok&&r.rows[0].role;if(q!=="admin"&&q!=="ketoan"){dangXuat();return;}laQuyen(q);vaoTrong2();}).catch(function(){alert("Không kết nối được máy chủ, hãy tải lại trang");});}
+function vaoTrong2(){el("sLogin").style.display="none";el("sMain").style.display="block";
+var d=new Date();var mm=d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2);el("b_month").value=mm;el("s_month").value=mm;
+DonNghi.quanLy(el("donNghi"),function(){return TOK;},function(n){el("tabDn").textContent="Đơn nghỉ"+(n?" ("+n+")":"");});
+napMeta().then(function(){napNv();napDd();napCa();napRules();});}
+function napMeta(){return Promise.all([post({action:"admin_loc_list"}),post({action:"admin_shift_list"}),post({action:"admin_dept_list"})]).then(function(a){
+if(!a[0].ok&&!a[1].ok){dangXuat();return;}
+META.dd=a[0].ok?a[0].rows:[];META.ca=a[1].ok?a[1].rows:[];META.pb=a[2].ok?a[2].rows:[];
+function fill(id,arr,blank){var s=el(id);s.innerHTML=(blank?"<option value=\"\">— chưa gán —</option>":"")+arr.map(function(x){return "<option value=\""+esc(x.id)+"\">"+esc(x.name)+"</option>";}).join("");}
+fill("n_dept",META.pb,true);fill("n_shift",META.ca,true);fill("n_loc",META.dd,true);});}
+var HIEN_NGHI=false;
+function napNv(){return post({action:"admin_list"}).then(function(r){if(!r.ok){el("tbNv").textContent="Không có quyền hoặc phiên hết hạn.";return;}NV=r.rows;veNv();});}
+function veNv(){var nghi=NV.filter(function(e){return !e.active;}).length;
+el("btnNghi").style.display=nghi?"":"none";el("btnNghi").textContent=(HIEN_NGHI?"Ẩn người đã nghỉ (":"Xem người đã nghỉ (")+nghi+")";
+var h="<table><tr><th>Họ tên</th><th>Chức danh</th><th>Điện thoại</th><th>Ca</th><th>Nơi làm</th><th class=\"num\">Lương CB</th><th>Quyền</th><th></th></tr>";
+NV.forEach(function(e,i){if(!e.active&&!HIEN_NGHI)return;h+="<tr><td>"+esc(e.name)+"</td><td>"+esc(e.position)+"</td><td>"+esc(e.phone)+"</td><td>"+esc(e.ca_ten)+"</td><td>"+esc(e.noi_ten)+"</td><td class=\"num\">"+vnd(e.base_salary)+"</td><td>"+(e.role==="admin"?"Quản trị":e.role==="ketoan"?"Kế toán":"NV")+(e.active?"":" · nghỉ")+"</td><td><button class=\"bG bS"+(e.role==="admin"?" gd":"")+"\" onclick=\"suaNv("+i+")\">Sửa</button></td></tr>";});
+el("tbNv").innerHTML=h+"</table>";var sv=el("s_nv");if(sv){sv.innerHTML=NV.filter(function(x){return x.active||HIEN_NGHI;}).map(function(x){return "<option value='"+x.id+"'>"+esc(x.name)+(x.active?"":" (đã nghỉ)")+"</option>";}).join("");}}
+function suaNv(i){var e=NV[i];el("frmNv").style.display="block";el("tenNv").textContent="Sửa: "+e.name;
+el("frmNv").dataset.id=e.id;el("n_name").value=e.name||"";el("n_pos").value=e.position||"";el("n_phone").value=e.phone||"";
+el("n_email").value=e.email||"";el("n_email2").value=e.email2||"";el("n_role").value=e.role||"staff";
+el("n_dept").value=e.department_id||"";el("n_shift").value=e.shift_id||"";el("n_loc").value=e.location_id||"";
+el("n_active").value=e.active?"true":"false";el("n_base").value=e.base_salary||0;el("n_allow").value=e.allowance||0;
+el("n_bonus").value=e.attendance_bonus||0;el("n_pass").value="";el("frmNv").scrollIntoView({behavior:"smooth"});}
+function moiNv(){el("frmNv").style.display="block";el("tenNv").textContent="Thêm nhân viên mới";el("frmNv").dataset.id="";["n_name","n_pos","n_phone","n_email","n_email2","n_pass"].forEach(function(i){el(i).value="";});el("n_role").value="staff";el("n_dept").value="";el("n_shift").value="";el("n_loc").value="";el("n_active").value="true";el("n_base").value=0;el("n_allow").value=0;el("n_bonus").value=0;el("frmNv").scrollIntoView({behavior:"smooth"});}
+function luuNv(){var o={id:el("frmNv").dataset.id,name:el("n_name").value.trim(),position:el("n_pos").value.trim(),
+phone:el("n_phone").value.replace(/\D/g,""),email:el("n_email").value.trim(),email2:el("n_email2").value.trim(),
+role:el("n_role").value,department_id:el("n_dept").value,shift_id:el("n_shift").value,location_id:el("n_loc").value,
+active:el("n_active").value,base_salary:num("n_base"),allowance:num("n_allow"),attendance_bonus:num("n_bonus")};
+if(el("n_pass").value)o.pass=el("n_pass").value;
+if(!o.name){say("mNv","Chưa nhập họ tên",false);return;}
+var them=!o.id;
+if(them){if(!o.email&&!o.email2&&!o.phone){say("mNv","Người mới cần ít nhất một email hoặc số điện thoại để đăng nhập",false);return;}
+if(!el("n_pass").value||el("n_pass").value.length<6){say("mNv","Người mới cần mật khẩu từ 6 ký tự trở lên",false);return;}}
+post({action:them?"admin_add":"admin_save",nv:o}).then(function(r){
+if(!r.ok){say("mNv",them?"Thêm không được — email hoặc số điện thoại này đã có người dùng":"Lưu không được (hết phiên đăng nhập?)",false);return;}
+say("mNv",them?("Đã thêm "+esc(o.name)):("Đã lưu "+esc(o.name)),true);if(them)el("frmNv").style.display="none";napNv();});}
+function napDd(){return post({action:"admin_loc_list"}).then(function(r){if(!r.ok)return;META.dd=r.rows;
+var h="<table><tr><th>Mã</th><th>Tên</th><th>Vĩ độ</th><th>Kinh độ</th><th class=\"num\">Bán kính</th><th>Dùng</th><th></th></tr>";
+r.rows.forEach(function(d,i){h+="<tr><td>"+esc(d.id)+"</td><td>"+esc(d.name)+"</td><td>"+d.lat+"</td><td>"+d.lng+"</td><td class=\"num\">"+d.radius+" m</td><td>"+(d.active?"có":"ngưng")+"</td><td><button class=\"bG bS\" onclick=\"suaDd("+i+")\">Sửa</button></td></tr>";});
+el("tbDd").innerHTML=h+"</table>";});}
+function suaDd(i){var d=META.dd[i];el("frmDd").style.display="block";
+el("d_id").value=d.id;el("d_id").readOnly=true;el("d_name").value=d.name;el("d_lat").value=d.lat;el("d_lng").value=d.lng;
+el("d_rad").value=d.radius;el("d_active").value=d.active?"true":"false";el("d_paste").value="";el("frmDd").scrollIntoView({behavior:"smooth"});}
+function moiDd(){el("frmDd").style.display="block";el("d_id").value="";el("d_id").readOnly=false;el("d_name").value="";
+el("d_lat").value="";el("d_lng").value="";el("d_rad").value="200";el("d_active").value="true";el("d_paste").value="";}
+function tachToaDo(){var s=el("d_paste").value.trim();if(!s){say("mDd","Chưa dán gì vào ô",false);return;}
+var m=s.match(/!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/)||s.match(/@(-?\d+\.\d+),(-?\d+\.\d+)/)||s.match(/(-?\d{1,2}\.\d{4,}),\s*(-?\d{1,3}\.\d{4,})/);
+if(!m){say("mDd","Không đọc được toạ độ. Cần dạng 10.862473, 106.760761 hoặc link maps đầy đủ.",false);return;}
+el("d_lat").value=m[1];el("d_lng").value=m[2];say("mDd","Đã lấy toạ độ "+m[1]+", "+m[2],true);}
+function viTriDay(){if(!navigator.geolocation){say("mDd","Thiết bị không hỗ trợ định vị",false);return;}
+say("mDd","Đang lấy vị trí…",true);
+navigator.geolocation.getCurrentPosition(function(p){el("d_lat").value=p.coords.latitude.toFixed(7);el("d_lng").value=p.coords.longitude.toFixed(7);
+if(p.coords.accuracy>300){say("mDd","Không dùng được: sai số tới "+Math.round(p.coords.accuracy)+" m. Máy này không có GPS — hãy lấy toạ độ bằng điện thoại, hoặc dán link Google Maps vào ô trên.",false);return;}say("mDd","Đã lấy vị trí hiện tại (sai số khoảng "+Math.round(p.coords.accuracy)+" m). Nhớ bấm Lưu địa điểm.",true);},
+function(){say("mDd","Không lấy được vị trí. Bật Vị trí cho trình duyệt rồi thử lại.",false);},{enableHighAccuracy:true,timeout:20000,maximumAge:0});}
+function luuDd(){var o={id:el("d_id").value.trim(),name:el("d_name").value.trim(),lat:Number(el("d_lat").value),lng:Number(el("d_lng").value),radius:num("d_rad"),active:el("d_active").value,sort:0};
+if(!o.id||!o.name){say("mDd","Thiếu mã hoặc tên",false);return;}
+if(!isFinite(o.lat)||!isFinite(o.lng)||o.lat===0){say("mDd","Toạ độ không hợp lệ",false);return;}
+if(o.radius<30){say("mDd","Bán kính nên từ 30 m trở lên (GPS điện thoại sai số vài chục mét)",false);return;}
+post({action:"admin_loc_save",dd:o}).then(function(r){if(!r.ok){say("mDd","Lưu không được",false);return;}say("mDd","Đã lưu địa điểm",true);napDd();napMeta();});}
+function napCa(){return post({action:"admin_shift_list"}).then(function(r){if(!r.ok)return;META.ca=r.rows;
+var h="<table><tr><th>Mã</th><th>Tên ca</th><th>Vào</th><th>Ra</th><th class=\"num\">Mốc trễ</th><th class=\"num\">Nghỉ giữa ca</th><th>Qua đêm</th><th>Dùng</th><th></th></tr>";
+r.rows.forEach(function(c,i){h+="<tr><td>"+esc(c.id)+"</td><td>"+esc(c.name)+"</td><td>"+c.start_time+"</td><td>"+c.end_time+"</td><td class=\"num\">"+c.grace_minutes+"p</td><td class=\"num\">"+(c.break_start?(c.break_start+"–"+c.break_end):"không")+"</td><td>"+(c.overnight?"có":"—")+"</td><td>"+(c.active?"có":"ngưng")+"</td><td><button class=\"bG bS\" onclick=\"suaCa("+i+")\">Sửa</button></td></tr>";});
+el("tbCa").innerHTML=h+"</table>";});}
+function suaCa(i){var c=META.ca[i];el("frmCa").style.display="block";el("c_id").value=c.id;el("c_id").readOnly=true;
+el("c_name").value=c.name;el("c_start").value=c.start_time;el("c_end").value=c.end_time;el("c_grace").value=c.grace_minutes;
+el("c_bs").value=c.break_start||"";el("c_be").value=c.break_end||"";el("c_night").value=c.overnight?"true":"false";el("c_active").value=c.active?"true":"false";el("frmCa").scrollIntoView({behavior:"smooth"});}
+function moiCa(){el("frmCa").style.display="block";el("c_id").value="";el("c_id").readOnly=false;el("c_name").value="";
+el("c_start").value="08:00";el("c_end").value="17:00";el("c_grace").value="15";el("c_bs").value="12:00";el("c_be").value="13:30";el("c_night").value="false";el("c_active").value="true";}
+function luuCa(){var o={id:el("c_id").value.trim(),name:el("c_name").value.trim(),start_time:el("c_start").value,end_time:el("c_end").value,
+grace_minutes:num("c_grace"),break_start:el("c_bs").value,break_end:el("c_be").value,overnight:el("c_night").value,active:el("c_active").value,sort:0};
+if(!o.id||!o.name||!o.start_time||!o.end_time){say("mCa","Thiếu thông tin",false);return;}
+post({action:"admin_shift_save",ca:o}).then(function(r){if(!r.ok){say("mCa","Lưu không được",false);return;}say("mCa","Đã lưu ca làm việc",true);napCa();napMeta();});}
+function napRules(){return post({action:"admin_rules_get"}).then(function(r){if(!r.ok)return;RULES={};
+r.rows.forEach(function(x){RULES[x.key]=x.value;});
+el("r_text").value=(RULES["rule.text"]||"").trim();});}
+function luuRules(){var o={"rule.text":el("r_text").value};
+post({action:"admin_rules_save",rules:o}).then(function(r){if(!r.ok){say("mRule","Lưu không được",false);return;}
+say("mRule","Đã lưu nội quy.",true);napRules();});}
+var COT=["Họ tên","Phòng","Ca","Ngày công","Lần trễ","Phút trễ","Lần về sớm","Phút về sớm","Giờ công","Giờ tăng ca","Thiếu chấm ra","Ngày nghỉ đã duyệt","Ngày làm online","Chi tiết đơn đã duyệt"];
+var DON={},DON_LOI=false;
+function cotDon(r){if(DON_LOI)return ["chưa tải được","chưa tải được",""];var d=DON[r.id];return d?[DonNghi.so(d.nghi),DonNghi.so(d.online),d.chiTiet.join(" | ")]:[0,0,""];}
+function hang(r){return [r.name,r.phong,r.ca,r.ngay_cong,r.so_lan_tre,r.phut_tre,r.so_lan_som,r.phut_som,r.tong_gio,r.gio_ot,r.thieu_gio_ra].concat(cotDon(r));}
+function napBl(){var m=el("b_month").value;if(!m){say("mBl","Chọn tháng đã",false);return;}
+Promise.all([post({action:"admin_payroll",thang:m}),DonNghi.tongThang(TOK,m).catch(function(){return null;})]).then(function(kq){var r=kq[0];DON=kq[1]||{};DON_LOI=!kq[1];if(!r.ok){say("mBl","Không lấy được dữ liệu",false);return;}BL=r.rows;
+el("ctThang").innerHTML="Tháng "+m.split("-")[1]+"/"+m.split("-")[0]+" &middot; "+BL.length+" nhân viên &middot; dữ liệu chấm công — tiền lương do kế toán tự tính<br>Số ngày trong đơn đếm theo ngày trên lịch, gồm cả ngày nghỉ hằng tuần nếu đơn kéo dài qua ngày đó.";
+if(DON_LOI)say("mBl","Chưa tải được đơn nghỉ, hãy bấm Xem bảng công lại trước khi xuất cho kế toán.",false);
+var thieu=Object.keys(DON).filter(function(k){return !BL.some(function(x){return String(x.id)===k;});});
+if(thieu.length)el("ctThang").innerHTML+="<br>Có đơn đã duyệt nhưng không có trong bảng: "+thieu.map(function(k){return esc(DON[k].ten);}).join(", ");
+var h="<table><tr>"+COT.map(function(c,i){return "<th"+(i>=3?" class=\"num\"":"")+">"+c+"</th>";}).join("")+"</tr>";
+BL.forEach(function(x){var v=hang(x);h+="<tr>"+v.map(function(c,i){return "<td"+(i>=3?" class=\"num\"":"")+">"+esc(c)+"</td>";}).join("")+"</tr>";});
+el("tbBl").innerHTML=h+"</table>";});}
+function bang(sep){var out=[COT.join(sep)];BL.forEach(function(x){out.push(hang(x).map(function(c){var s=String(c===null||c===undefined?"":c);return (sep===";"&&s.indexOf(";")>=0)?(chr34+s+chr34):s;}).join(sep));});return out.join("\r\n");}
+var chr34=String.fromCharCode(34);
+function taiCsv(){if(!BL.length){say("mBl","Xem bảng công trước đã",false);return;}
+var blob=new Blob([String.fromCharCode(0xFEFF)+bang(";")],{type:"text/csv;charset=utf-8"});
+var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="bang-cong-"+el("b_month").value+".csv";a.click();}
+function sao(){if(!BL.length){say("mBl","Xem bảng công trước đã",false);return;}
+var t=bang("\t");
+if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(function(){say("mBl","Đã sao chép. Mở Excel hoặc Google Sheets rồi dán (Ctrl+V).",true);},function(){say("mBl","Trình duyệt chặn sao chép, dùng nút tải CSV.",false);});}
+else say("mBl","Trình duyệt không hỗ trợ sao chép, dùng nút tải CSV.",false);}
+var SC=[],scXoa=0;
+function napSc(){var m=el("s_month").value;if(!m){say("mSc","Chọn tháng đã",false);return;}
+post({action:"admin_att_list",thang:m}).then(function(r){
+if(!r.ok||!r.rows.length){SC=[];el("tbSc").innerHTML="<div class='hint'>Tháng này chưa có bản ghi nào.</div>";return;}
+SC=r.rows;
+var h="<table><tr><th>Ngày</th><th>Nhân viên</th><th>Vào</th><th>Ra</th><th class='num'>Trễ</th><th class='num'>Về sớm</th><th class='num'>Tăng ca</th><th class='num'>Giờ</th><th>Nơi</th><th>Ghi chú</th><th></th></tr>";
+SC.forEach(function(x,i){h+="<tr><td>"+x.ngay+"</td><td>"+esc(x.name)+"</td><td>"+(x.vao||"—")+"</td><td>"+(x.ra||"—")+"</td>"
++"<td class='num'>"+(x.tre||0)+"p</td><td class='num'>"+(x.som||0)+"p</td><td class='num'>"+(x.ot||0)+"p</td>"
++"<td class='num'>"+(x.gio||"—")+"</td><td>"+esc(x.noi)+"</td><td>"+esc(x.ghi_chu)+"</td>"
++"<td><button class='bG bS gd' onclick='suaSc("+i+")'>Sửa</button></td></tr>";});
+el("tbSc").innerHTML=h+"</table>";});}
+function suaSc(i){var x=SC[i];el("frmSc").style.display="block";el("frmSc").dataset.id=x.id;
+el("scAi").textContent=x.name+" — "+x.ngay;
+el("s_vao").value=x.vao||"";el("s_ra").value=x.ra||"";el("s_note").value=x.ghi_chu||"";
+scXoa=0;el("btnDelSc").textContent="Xoá bản ghi";el("frmSc").scrollIntoView({behavior:"smooth"});}
+function luuSc(){post({action:"admin_att_save",id:Number(el("frmSc").dataset.id),vao:el("s_vao").value,ra:el("s_ra").value,ghi_chu:el("s_note").value})
+.then(function(r){if(!r.ok){say("mSc","Lưu không được — hết phiên đăng nhập?",false);return;}
+say("mSc","Đã lưu. Trễ, tăng ca và giờ công đã tính lại theo ca.",true);el("frmSc").style.display="none";napSc();});}
+function xoaSc(){var btn=el("btnDelSc");
+if(scXoa===0){scXoa=1;btn.textContent="Bấm lần nữa để xoá hẳn";setTimeout(function(){scXoa=0;btn.textContent="Xoá bản ghi";},5000);return;}
+scXoa=0;btn.textContent="Xoá bản ghi";
+post({action:"admin_att_del",id:Number(el("frmSc").dataset.id)}).then(function(r){
+if(!r.ok){say("mSc","Xoá không được",false);return;}say("mSc","Đã xoá bản ghi",true);el("frmSc").style.display="none";napSc();});}
+function themSc(){var nv=el("s_nv").value,ng=el("s_ngay").value;
+if(!nv||!ng){say("mSc","Chọn nhân viên và ngày",false);return;}
+if(!el("s_vao2").value){say("mSc","Phải có giờ vào",false);return;}
+post({action:"admin_att_add",employee_id:nv,ngay:ng,vao:el("s_vao2").value,ra:el("s_ra2").value,ghi_chu:el("s_note2").value})
+.then(function(r){if(!r.ok){say("mSc","Thêm không được",false);return;}
+say("mSc","Đã thêm bản ghi",true);el("s_vao2").value="";el("s_ra2").value="";el("s_note2").value="";
+el("s_month").value=ng.slice(0,7);napSc();});}
+var PHAT=[],phatLan=0;
+function mkNgauNhien(){var c="abcdefghkmnpqrstuvwxyz",d="23456789",x="";
+for(var i=0;i<4;i++)x+=c.charAt(Math.floor(Math.random()*c.length));
+for(var j=0;j<4;j++)x+=d.charAt(Math.floor(Math.random()*d.length));return x;}
+function tinNhan(p){return "CHẤM CÔNG QUẢNG CÁO VIỆT — "+p.ten+"\n\n"
++"Link: trangtri360.com/chamcong\n"+"Tài khoản: "+p.tk+"\n"+"Mật khẩu: "+p.mk+"\n"+"Ca làm việc: "+p.ca+"\n\n"
++"CÁCH DÙNG\n"
++"1. Mở link bằng ĐIỆN THOẠI, chọn Cho phép khi hỏi Vị trí\n"
++"2. Tới công ty hoặc xưởng, bấm Chấm công VÀO\n"
++"3. Hết giờ bấm Chấm công RA\n\n"
++"LƯU Ý\n"
++"- Phải đứng trong phạm vi công ty hoặc xưởng mới chấm được\n"
++"- Máy tính KHÔNG chấm được vì không có GPS, phải dùng điện thoại\n"
++"- Mỗi ngày chỉ chấm vào một lần\n"
++"- Khi gõ mật khẩu nhớ tick Hiện mật khẩu để kiểm tra\n"
++"- Đăng nhập xong vào mục Đổi mật khẩu cuối trang để tự đặt lại\n"
++"- Đuôi @qcviet.vn chỉ là tên đăng nhập, không phải hộp thư";}
+function veBangPhat(){
+var h="<table><tr><th>Họ tên</th><th>Tài khoản</th><th>Mật khẩu mới</th><th>Ca</th><th>Kiểm tra</th><th></th></tr>";
+PHAT.forEach(function(p,i){h+="<tr><td>"+esc(p.ten)+"</td><td>"+esc(p.tk)+"</td><td><b>"+esc(p.mk)+"</b></td><td>"+esc(p.ca)+"</td><td>"+p.kt+"</td>"
++"<td><button class='bG bS' onclick='chepTin("+i+")'>Chép tin nhắn</button></td></tr>";});
+el("tbPhat").innerHTML=h+"</table>";}
+function chepTin(i){var p=PHAT[i];
+if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(tinNhan(p)).then(function(){say("mPhat","Đã chép tin nhắn của "+esc(p.ten)+". Mở Zalo và dán.",true);},function(){say("mPhat","Trình duyệt chặn chép",false);});}
+else say("mPhat","Trình duyệt không hỗ trợ chép",false);}
+function chepBang(){if(!PHAT.length){say("mPhat","Chưa có danh sách",false);return;}
+var t="Họ tên\tTài khoản\tMật khẩu\tCa\n"+PHAT.map(function(p){return p.ten+"\t"+p.tk+"\t"+p.mk+"\t"+p.ca;}).join("\n");
+if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(function(){say("mPhat","Đã chép cả bảng. Dán vào Excel hoặc ghi chú riêng.",true);});}
+function phatTaiKhoan(){var btn=el("btnPhat");
+if(phatLan===0){phatLan=1;btn.textContent="Bấm lần nữa — mật khẩu cũ của TẤT CẢ nhân viên sẽ ngừng dùng được";
+setTimeout(function(){phatLan=0;btn.textContent="Đặt mật khẩu mới cho tất cả nhân viên";},6000);return;}
+phatLan=0;btn.textContent="Đặt mật khẩu mới cho tất cả nhân viên";btn.disabled=true;
+var ds=NV.filter(function(x){return x.active&&x.role!=="admin"&&x.role!=="ketoan";});
+if(!ds.length){say("mPhat","Không có nhân viên nào",false);btn.disabled=false;return;}
+PHAT=[];say("mPhat","Đang đặt mật khẩu cho "+ds.length+" người…",true);
+var i=0;
+function ke(){
+if(i>=ds.length){btn.disabled=false;
+var loi=PHAT.filter(function(p){return p.kt.indexOf("OK")<0;}).length;
+say("mPhat", loi? ("Xong, nhưng có "+loi+" tài khoản chưa kiểm tra được. Xem cột Kiểm tra.") : ("Xong. Đã đặt và thử đăng nhập đủ "+PHAT.length+" người."), !loi);
+veBangPhat();return;}
+var x=ds[i], mk=mkNgauNhien(), tk=x.email||x.email2||x.phone||"";
+post({action:"admin_set_pass",id:x.id,pass:mk}).then(function(r){
+if(!r.ok){PHAT.push({ten:x.name,tk:tk,mk:"(đặt không được)",ca:x.ca_ten||"",kt:"LỖI"});i++;ke();return;}
+return api({action:"login",user:tk,pass:mk}).then(function(l){
+PHAT.push({ten:x.name,tk:tk,mk:mk,ca:x.ca_ten||"",kt:l.ok?"OK":"đăng nhập thử lỗi"});i++;ke();});
+}).catch(function(){PHAT.push({ten:x.name,tk:tk,mk:mk,ca:x.ca_ten||"",kt:"lỗi mạng"});i++;ke();});}
+ke();}
+Array.prototype.slice.call(document.querySelectorAll(".tabs button")).forEach(function(b){b.onclick=function(){
+var t=b.dataset.t;if(t==="out"){dangXuat();return;}
+Array.prototype.slice.call(document.querySelectorAll(".tabs button")).forEach(function(x){if(x.dataset.t!=="out")x.classList.remove("on");});
+b.classList.add("on");
+Array.prototype.slice.call(document.querySelectorAll(".pane")).forEach(function(p){p.classList.remove("on");});
+el("p"+t).classList.add("on");};});
+el("showPw").onchange=function(){el("p").type=this.checked?"text":"password";};
+el("btnLogin").onclick=dangNhap;el("p").onkeydown=function(e){if(e.key==="Enter")dangNhap();};
+function taoMk(){var c="abcdefghkmnpqrstuvwxyz",d="23456789",x="";for(var i=0;i<4;i++)x+=c.charAt(Math.floor(Math.random()*c.length));for(var j=0;j<4;j++)x+=d.charAt(Math.floor(Math.random()*d.length));el("n_pass").value=x;el("n_pass").type="text";}
+el("btnPhat").onclick=phatTaiKhoan;el("btnChepBang").onclick=chepBang;el("btnGenPw").onclick=taoMk;el("btnNewNv").onclick=moiNv;el("btnNghi").onclick=function(){HIEN_NGHI=!HIEN_NGHI;veNv();};el("btnSaveNv").onclick=luuNv;el("btnCancelNv").onclick=function(){el("frmNv").style.display="none";};
+el("btnNewDd").onclick=moiDd;el("btnSaveDd").onclick=luuDd;el("btnCancelDd").onclick=function(){el("frmDd").style.display="none";};
+el("btnPaste").onclick=tachToaDo;el("btnHere").onclick=viTriDay;
+el("btnNewCa").onclick=moiCa;el("btnSaveCa").onclick=luuCa;el("btnCancelCa").onclick=function(){el("frmCa").style.display="none";};
+el("btnLoadSc").onclick=napSc;el("btnSaveSc").onclick=luuSc;el("btnDelSc").onclick=xoaSc;el("btnAddSc").onclick=themSc;el("btnCancelSc").onclick=function(){el("frmSc").style.display="none";};
+el("btnSaveRule").onclick=luuRules;el("btnLoadBl").onclick=napBl;el("btnCsv").onclick=taiCsv;el("btnCopy").onclick=sao;
+if(TOK)vaoTrong();
+</script></body></html>
